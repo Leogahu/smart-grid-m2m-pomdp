@@ -210,23 +210,32 @@ class SmartGridPOMDP:
         self, belief: np.ndarray, action: int, obs: int, known_soc: int, known_period: int
     ) -> np.ndarray:
         """
-        Actualización bayesiana de la creencia b_t(s'):
-        b'(s') = eta * O(z | s') * sum_s T(s' | s, a) * b(s)
-        Restringido a los estados compatibles con el SoC interno (observable) y periodo.
+        Actualizacion bayesiana de la creencia b_t(s'):
+            b'(s') = eta * O(z | s') * sum_s T(s' | s, a) * b(s)
+
+        El SoC y el periodo son observables exactamente, por lo que la creencia
+        solo es incierta sobre (solar, tarifa). La prediccion T(s'|s,a) se
+        marginaliza sobre (solar, tarifa) y se ubica en el SoC y periodo
+        conocidos antes de aplicar la verosimilitud O(z|s'). Asi la observacion
+        se usa en cada paso horario, aunque el modelo avance por periodos.
         """
         pred = belief @ self.T[:, action, :]
-        # Filtrar por variables internas conocidas exactamente (SoC y periodo)
-        mask = np.zeros(self.n_states)
-        for solar in range(2):
-            for tariff in range(2):
-                mask[self.encode_state(known_soc, known_period, solar, tariff)] = 1.0
+        prior = pred.reshape(self.n_soc, self.n_period, self.n_solar, self.n_tariff).sum(axis=(0, 1))
 
-        unnorm = pred * self.O[:, obs] * mask
-        total = np.sum(unnorm)
+        new_belief = np.zeros(self.n_states)
+        for solar in range(self.n_solar):
+            for tariff in range(self.n_tariff):
+                s = self.encode_state(known_soc, known_period, solar, tariff)
+                new_belief[s] = prior[solar, tariff] * self.O[s, obs]
+
+        total = np.sum(new_belief)
         if total <= 1e-12:
-            # Fallback seguro a distribución uniforme sobre estados compatibles
-            return mask / np.sum(mask)
-        return unnorm / total
+            # Fallback seguro: uniforme sobre los estados compatibles
+            for solar in range(self.n_solar):
+                for tariff in range(self.n_tariff):
+                    new_belief[self.encode_state(known_soc, known_period, solar, tariff)] = 1.0
+            return new_belief / np.sum(new_belief)
+        return new_belief / total
 
     def select_action_qmdp(self, belief: np.ndarray) -> int:
         """Selecciona acción óptima bajo incertidumbre usando aproximación QMDP."""
