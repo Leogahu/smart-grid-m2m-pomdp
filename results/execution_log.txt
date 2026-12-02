@@ -1,0 +1,12 @@
+=== SMART GRID M2M - EXPERIMENTACION CRITICA (FASE IV) ===
+Convergencia Value Iteration (gamma=0.9): 160 iteraciones, V_mean=56.075
+Convergencia Policy Iteration (gamma=0.9): 6 iteraciones, V_mean=56.075
+[Comp] Mode=reactive | Cost=$1465.58 +/- 104.65 | Blackout=667.70 kWh | Utility=-538.80 | Entropy=0.0000 bits
+[Comp] Mode=mdp      | Cost=$1173.79 +/- 86.00 | Blackout=487.01 kWh | Utility=-174.73 | Entropy=0.0000 bits
+[Comp] Mode=pomdp    | Cost=$1315.81 +/- 87.84 | Blackout=568.07 kWh | Utility=-349.18 | Entropy=1.1989 bits
+[Gamma] gamma=0.50 | Cost=$1344.48 | Blackout=592.30 kWh | Utility=-387.54
+[Gamma] gamma=0.90 | Cost=$1315.81 | Blackout=568.07 kWh | Utility=-349.18
+[Gamma] gamma=0.99 | Cost=$1281.40 | Blackout=551.22 kWh | Utility=-308.03
+[Noise] sigma=0.00 | Cost=$1173.79 | Blackout=487.01 kWh | Utility=-174.73 | Entropy=0.0000 bits
+[Noise] sigma=0.15 | Cost=$1315.81 | Blackout=568.07 kWh | Utility=-349.18 | Entropy=1.1989 bits
+[Noise] sigma=0.30 | Cost=$1359.44 | Blackout=594.40 kWh | Utility=-403.34 | Entropy=1.3286 bits
